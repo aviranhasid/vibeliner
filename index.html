@@ -347,7 +347,7 @@ if(hot?.ready)hot.ready(start);else start(hot?.data);
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const main=document.querySelector('main'),norm=t=>t.replace(/[^א-תa-z0-9]/gi,'').toLowerCase();
 const st=document.createElement('style');
-st.textContent='@keyframes cuteBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}@keyframes cuteFloat{50%{transform:translateY(-10px)}}.cute-eyes{animation:cuteBlink 4s infinite;transform-origin:0 -12px}header svg{animation:cuteFloat 4s ease-in-out infinite}.ask-box{margin:0 0 56px}.ask-box form{display:flex;gap:10px;flex-wrap:wrap}.ask-box input{flex:1 1 260px;min-width:0;font:inherit;color:#fff;background:#1a1a35;border:1px solid #6c6ca0;border-radius:14px;padding:12px 16px}.ask-box input::placeholder{color:#c3c3dc}.ask-box input:focus-visible,.ask-box button:focus-visible{outline:3px solid #ffd02e;outline-offset:3px}.ask-box button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:14px;padding:12px 22px;background:#ffd02e;color:#111122}.ask-out:not(:empty){margin-top:16px;background:#1a1a35;border-radius:16px;padding:18px 20px}.ask-out p{margin:0 0 12px}.ask-out p.gap{margin-top:20px}.ask-out .big{font-size:1.25em;font-weight:800;color:#fff}.ask-out .ans{background:#26264d;border-radius:14px;padding:16px 20px;margin-top:10px}.ask-out .ans h3{margin:0 0 6px;font-size:19px;font-weight:700;line-height:1.35;color:#ffd02e}.ask-out .ans p{margin:0;color:#fff;max-width:72ch}@media(prefers-reduced-motion:reduce){.cute-eyes,header svg{animation:none}}';
+st.textContent='@keyframes cuteBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}@keyframes cuteFloat{50%{transform:translateY(-10px)}}.cute-eyes{animation:cuteBlink 4s infinite;transform-origin:0 -12px}header svg{animation:cuteFloat 4s ease-in-out infinite}.ask-box{margin:0 0 56px}.ask-box form{display:flex;gap:10px;flex-wrap:wrap}.ask-box input{flex:1 1 260px;min-width:0;font:inherit;color:#fff;background:#1a1a35;border:1px solid #6c6ca0;border-radius:14px;padding:12px 16px}.ask-box input::placeholder{color:#c3c3dc}.ask-box input:focus-visible,.ask-box button:focus-visible{outline:3px solid #ffd02e;outline-offset:3px}.ask-box button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:14px;padding:12px 22px;background:#ffd02e;color:#111122}.ask-out:not(:empty){margin-top:16px;background:#1a1a35;border-radius:16px;padding:18px 20px}.ask-note{margin:10px 0 0;font-size:15px;color:#c3c4d6}.ask-out p{margin:0 0 12px}.ask-out .wait{margin:0}.ask-out p.gap{margin-top:20px}.ask-out .big{font-size:1.25em;font-weight:800;color:#fff}.ask-out .ans{background:#26264d;border-radius:14px;padding:16px 20px;margin-top:10px}.ask-out .ans h3{margin:0 0 6px;font-size:19px;font-weight:700;line-height:1.35;color:#ffd02e}.ask-out .ans p{margin:0;color:#fff;max-width:72ch}@media(prefers-reduced-motion:reduce){.cute-eyes,header svg{animation:none}}';
 document.head.append(st);
 const svg=document.querySelector('header svg'),g=svg&&svg.querySelector('g[fill="#fff"]');
 if(g){const b=g.getBBox(),f=document.createElementNS('http://www.w3.org/2000/svg','g');g.style.display='none';f.setAttribute('transform','translate('+(b.x+b.width/2)+' '+(b.y+b.height/2)+')');
@@ -369,15 +369,21 @@ const load=()=>[...main.querySelectorAll('details')].map(d=>{const s=d.querySele
 const rank=t=>{const items=load(),ts=toks(t),qw=words(t).filter(w=>ask.includes(w));if(!ts.length)return[];const w=ts.map(k=>Math.log((items.length+1)/(1+items.filter(i=>hit(k,i.qt)||hit(k,i.at)).length))+.3),tot=w.reduce((a,b)=>a+b,0);
 return items.map(i=>{let c=0;ts.forEach((k,n)=>c+=w[n]*(hit(k,i.qt)?1:hit(k,i.at)?.55:0));const back=i.qt.length?i.qt.filter(k=>hit(k,ts)).length/i.qt.length:0,s=norm(t)===norm(i.q)?2:.75*c/tot+.25*back,iw=words(i.q);return{i,s,o:s+(qw.some(x=>iw.includes(x))?.08:0)+kind(t,i.q)}}).sort((a,b)=>b.o-a.o)};
 const box=document.createElement('section');box.className='ask-box';box.setAttribute('aria-labelledby','askh');
-box.innerHTML='<h2 id="askh">יש לך שאלה?</h2><form><input id="askq" aria-label="השאלה שלך" placeholder="כותבים כאן שאלה, במילים שלך" autocomplete="off" maxlength="300"><button>לשאול</button></form><div class="ask-out" role="status"></div>';
+box.innerHTML='<h2 id="askh">יש לך שאלה?</h2><form><input id="askq" aria-label="השאלה שלך" placeholder="כותבים כאן שאלה, במילים שלך" autocomplete="off" maxlength="300"><button>לשאול</button></form><p class="ask-note">בינה מלאכותית בוחרת מתוך התשובות של חיים. לא לכתוב כאן פרטים אישיים.</p><div class="ask-out" role="status"></div>';
 main.prepend(box);
 const out=box.querySelector('.ask-out'),inp=box.querySelector('input');
 const el=(t,c,x)=>{const e=document.createElement(t);e.className=c;e.textContent=x;return e};
 const show=(rs,label,gap)=>{if(!rs.length)return;if(label)out.append(el('p',gap?'gap':'',label));rs.forEach(r=>{const a=el('article','ans','');a.append(el('h3','',r.i.q));[...r.i.d.children].slice(1).forEach(x=>a.append(el('p','',x.textContent)));out.append(a)})};
-box.querySelector('form').onsubmit=e=>{e.preventDefault();const t=inp.value.trim();out.replaceChildren();if(!t){inp.focus();return}
-const r=rank(t);
-if(r[0]&&r[0].s>=.6){out.append(el('p','big','חיים כבר ענה על זה!'));show(r.slice(0,3).filter((x,n)=>!n||x.s>=.6&&x.o>=r[0].o-.3))}
-else{out.append(el('p','big','שאלה מעולה כדי לשאול את חיים בקבוצה'));const c=el('button','','להעתיק את השאלה');c.type='button';c.onclick=()=>navigator.clipboard.writeText(t).then(()=>c.textContent='הועתק!',()=>c.textContent='לא הצלחתי להעתיק');out.append(c);show(r.slice(0,2).filter(x=>x.s>=.56),'אולי אחת מאלה עוזרת בינתיים:',1)}};
+const none=(t,rs)=>{out.append(el('p','big','שאלה מעולה כדי לשאול את חיים בקבוצה'));const c=el('button','','להעתיק את השאלה');c.type='button';c.onclick=()=>navigator.clipboard.writeText(t).then(()=>c.textContent='הועתק!',()=>c.textContent='לא הצלחתי להעתיק');out.append(c);show(rs,'אולי אחת מאלה עוזרת בינתיים:',1)};
+const found=rs=>{out.append(el('p','big','חיים כבר ענה על זה!'));show(rs)};
+const simple=t=>{const r=rank(t);if(r[0]&&r[0].s>=.6)found(r.slice(0,3).filter((x,n)=>!n||x.s>=.6&&x.o>=r[0].o-.3));else none(t,r.slice(0,2).filter(x=>x.s>=.56))};
+const smart=async t=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),12000);try{const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q:t}),signal:c.signal});if(!r.ok)throw 0;const {hits}=await r.json(),items=load();return hits.map(q=>items.find(i=>norm(i.q)===norm(q))).filter(Boolean).map(i=>({i}))}finally{clearTimeout(k)}};
+let turn=0;
+box.querySelector('form').onsubmit=async e=>{e.preventDefault();const t=inp.value.trim(),me=++turn;out.replaceChildren();if(!t){inp.focus();return}
+out.append(el('p','wait','מחפש בתשובות של חיים...'));
+let rs=null;try{rs=await smart(t)}catch(x){}
+if(me!==turn)return;out.replaceChildren();
+if(!rs)simple(t);else if(rs.length)found(rs);else none(t,[])};
 })();
 </script>
 </body>
