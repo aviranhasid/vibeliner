@@ -355,7 +355,7 @@ f.innerHTML='<g class="cute-eyes"><circle cx="-32" cy="-12" r="15" fill="#fff"/>
 g.after(f);const p=f.querySelector('.cute-p');
 const bub=document.createElementNS('http://www.w3.org/2000/svg','g');f.before(bub);bub.append(...svg.querySelectorAll('path[fill="#e70f57"],path[fill="#ff5c8a"]:not(.cute-happy *)'),f);
 bub.setAttribute('class','cute-b');bub.setAttribute('role','button');bub.setAttribute('tabindex','0');bub.setAttribute('aria-label','לדגדג את הבועה');svg.setAttribute('role','group');
-const snd=new Audio('laugh.mp3?v=2');snd.preload='auto';snd.volume=.8;snd.preservesPitch=false;
+const snd=new Audio('laugh-soft.mp3');snd.preload='auto';snd.volume=.8;snd.preservesPitch=false;
 const laugh=()=>{snd.currentTime=0;snd.playbackRate=.95+Math.random()*.13;snd.play().catch(()=>{})};
 let calmDown;const tickle=()=>{laugh();clearTimeout(calmDown);bub.classList.remove('laugh');void bub.getBoundingClientRect();bub.classList.add('laugh');calmDown=setTimeout(()=>bub.classList.remove('laugh'),1700);if(calm)return;
 const r=bub.getBoundingClientRect();['חחח','חי חי','חחחח'].forEach((x,i)=>{const c=document.createElement('span');c.className='cute-ha';c.textContent=x;c.setAttribute('aria-hidden','true');c.style.cssText='position:fixed;left:'+(r.left+r.width*(.15+i*.3))+'px;top:'+(r.top-6)+'px;font-size:'+(24+i*4)+'px;font-weight:800;color:#ffd02e;text-shadow:0 2px 6px #111223;pointer-events:none;z-index:9999;opacity:0';document.body.append(c);c.animate([{transform:'translateY(20px) rotate('+(i-1)*12+'deg)',opacity:0},{opacity:1,offset:.25},{transform:'translateY(-60px) rotate('+(1-i)*12+'deg)',opacity:0}],{duration:1200,delay:i*200,easing:'ease-out'}).onfinish=()=>c.remove()})};
