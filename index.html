@@ -357,7 +357,7 @@ st.textContent+=`
 @keyframes cuteStart{0%{transform:none}25%{transform:translateY(-22px) scale(.95,1.08)}45%{transform:none}60%{transform:rotate(4deg)}75%{transform:rotate(-4deg)}100%{transform:none}}
 @keyframes cuteNod{0%,100%{transform:none}30%{transform:rotate(4deg)}65%{transform:rotate(-3deg)}}
 .cute-b{transform-box:fill-box;transform-origin:50% 60%}
-.cute-b{cursor:pointer;-webkit-tap-highlight-color:transparent}.cute-b:focus:not(:focus-visible){outline:none}
+.cute-b{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.cute-b:focus:not(:focus-visible){outline:none}
 .cute-eyes{animation:cuteBlink 4s infinite;transform-box:fill-box;transform-origin:center}.blue .cute-eyes{animation-delay:-1.6s}
 .f-arc,.f-shut,.m-laugh,.m-o,.m-flat,.f-brow{display:none}
 [data-mood=laugh] .f-arc,[data-mood=joy] .f-arc,[data-mood=laugh] .m-laugh,[data-mood=joy] .m-laugh,[data-mood=sleep] .f-shut,[data-mood=sleep] .m-o,[data-mood=wake] .m-o,[data-mood=ask] .m-o,[data-mood=think] .m-flat,[data-mood=shrug] .m-flat,[data-mood=shrug] .f-brow{display:inline}
@@ -365,8 +365,7 @@ st.textContent+=`
 [data-mood=think] .cute-p{transform:translate(4px,-7px)}[data-mood=shrug] .cute-p{transform:translate(-5px,-4px)}
 [data-mood=wake] .cute-eyes{animation:none;transform:scale(1.25)}
 [data-mood=laugh]{animation:cuteTickle .55s ease-in-out 3}[data-mood=joy]{animation:cuteJump .55s ease-in-out 2}[data-mood=think]{animation:cuteThink 1.2s ease-in-out infinite}[data-mood=shrug]{animation:cuteShrug 1.4s ease-in-out}[data-mood=sleep]{animation:cuteSleep 3s ease-in-out infinite}[data-mood=wake]{animation:cuteStart .8s ease-out}[data-mood=ask]{animation:cuteNod .7s ease-in-out}
-.ask-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:10px}.ask-row .ask-note{margin:0;flex:1 1 280px}
-.ask-box button.soft,.riddle button{font:inherit;font-weight:700;background:#26264d;color:#fff;border:0;border-radius:14px;padding:10px 18px;min-height:44px;cursor:pointer}.ask-box button:hover{background:#ffdf6b}header svg{overflow:visible}.ask-box button.soft:hover,.riddle button:hover{background:#30336a}
+.riddle button{font:inherit;font-weight:700;background:#26264d;color:#fff;border:0;border-radius:14px;padding:10px 18px;min-height:44px;cursor:pointer}.ask-box button:hover{background:#ffdf6b}header svg{overflow:visible}.riddle button:hover{background:#30336a}
 .riddle:not(:empty){background:#1a1a35;border-radius:16px;padding:16px 18px;margin-top:14px}.riddle p{margin:0 0 10px;color:#fff}.riddle p.rq,.ask-out p.rq{font-weight:700;color:#ffd02e;font-size:19px;line-height:1.35}.riddle p:last-child{margin:0}
 header.hero{overflow:visible;position:relative;z-index:1}.mover{transform-origin:0 100%;transition:transform .16s ease-out;pointer-events:none}.mover .cute-b{pointer-events:auto}
 @media(max-width:640px){.mover{max-width:330px;margin:auto}}
@@ -432,7 +431,7 @@ let bag=[];const pick=()=>{if(!bag.length)bag=load().sort(()=>Math.random()-.5);
 const rank=t=>{const items=load(),ts=toks(t),qw=words(t).filter(w=>ask.includes(w));if(!ts.length)return[];const w=ts.map(k=>Math.log((items.length+1)/(1+items.filter(i=>hit(k,i.qt)||hit(k,i.at)).length))+.3),tot=w.reduce((a,b)=>a+b,0);
 return items.map(i=>{let c=0;ts.forEach((k,n)=>c+=w[n]*(hit(k,i.qt)?1:hit(k,i.at)?.55:0));const back=i.qt.length?i.qt.filter(k=>hit(k,ts)).length/i.qt.length:0,s=norm(t)===norm(i.q)?2:.75*c/tot+.25*back,iw=words(i.q);return{i,s,o:s+(qw.some(x=>iw.includes(x))?.08:0)+kind(t,i.q)}}).sort((a,b)=>b.o-a.o)};
 const box=document.createElement('section');box.className='ask-box';box.setAttribute('aria-labelledby','askh');
-box.innerHTML='<h2 id="askh">יש לך שאלה?</h2><form><input id="askq" aria-label="השאלה שלך" placeholder="כותבים כאן שאלה, במילים שלך" autocomplete="off" maxlength="300"><button>לשאול</button></form><div class="ask-row"><p class="ask-note">בינה מלאכותית בוחרת מתוך התשובות של חיים. לא לכתוב כאן פרטים אישיים.</p><button type="button" class="soft" id="lucky">להפתיע אותי</button></div><div class="ask-out" role="status"></div>';
+box.innerHTML='<h2 id="askh">יש לך שאלה?</h2><form><input id="askq" aria-label="השאלה שלך" placeholder="כותבים כאן שאלה, במילים שלך" autocomplete="off" maxlength="300"><button>לשאול</button></form><p class="ask-note">בינה מלאכותית בוחרת מתוך התשובות של חיים. לא לכתוב כאן פרטים אישיים.</p><div class="ask-out" role="status"></div>';
 main.prepend(box);
 const out=box.querySelector('.ask-out'),inp=box.querySelector('input');
 const el=(t,c,x)=>{const e=document.createElement(t);e.className=c;e.textContent=x;return e};
@@ -443,7 +442,6 @@ const found=rs=>{mood('joy',1200);head('big','חיים כבר ענה על זה!'
 const simple=t=>{const r=rank(t);if(r[0]&&r[0].s>=.6)found(r.slice(0,3).filter((x,n)=>!n||x.s>=.6&&x.o>=r[0].o-.3));else none(t,r.slice(0,2).filter(x=>x.s>=.56))};
 const smart=async t=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),12000);try{const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q:t}),signal:c.signal});if(!r.ok)throw 0;const {hits}=await r.json(),items=load();return hits.map(q=>items.find(i=>norm(i.q)===norm(q))).filter(Boolean).map(i=>({i}))}finally{clearTimeout(k)}};
 let turn=0;
-box.querySelector('#lucky').onclick=()=>{turn++;out.replaceChildren();settle();mood('joy',1200);head('big','תשובה שאולי לא חשבתם לשאול עליה:');show([{i:pick()}])};
 box.querySelector('form').onsubmit=async e=>{e.preventDefault();const t=inp.value.trim(),me=++turn;out.replaceChildren();if(!t){mood();inp.focus();return}
 settle();mood('think');head('wait','מחפש בתשובות של חיים...');
 let rs=null;try{rs=await smart(t)}catch(x){}
