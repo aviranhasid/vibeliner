@@ -362,6 +362,8 @@ st.textContent+=`
 @keyframes cuteShrug{0%,100%{transform:none}25%,70%{transform:translateY(-10px) rotate(-5deg)}}
 @keyframes cuteSleep{50%{transform:scale(1.02,1.035)}}
 @keyframes cuteStart{0%{transform:none}25%{transform:translateY(-22px) scale(.95,1.08)}45%{transform:none}60%{transform:rotate(4deg)}75%{transform:rotate(-4deg)}100%{transform:none}}
+@keyframes cuteCoin{0%{transform:none}20%{transform:translateY(-16px) scaleX(-1)}40%{transform:translateY(-24px) scaleX(1)}60%{transform:translateY(-16px) scaleX(-1)}80%{transform:scaleX(1)}90%{transform:scale(1.18)}100%{transform:none}}
+.coin{cursor:pointer;pointer-events:auto;transform-box:fill-box;transform-origin:center;-webkit-tap-highlight-color:transparent}.coin:focus:not(:focus-visible){outline:none}.coin.spin{animation:cuteCoin .9s ease-in-out}
 @keyframes cuteNod{0%,100%{transform:none}30%{transform:rotate(4deg)}65%{transform:rotate(-3deg)}}
 .cute-b{transform-box:fill-box;transform-origin:50% 60%}
 .cute-b{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.cute-b:focus:not(:focus-visible){outline:none}
@@ -386,11 +388,12 @@ const CHEEK='<circle cx="-58" cy="14" r="9" fill="#ffb3c8"/><circle cx="58" cy="
 const MOUTH='<path class="m-smile" d="M-20 14 Q0 40 20 14 Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><g class="m-laugh"><path d="M-28 10 Q0 4 28 10 Q26 46 0 46 Q-26 46 -28 10 Z" fill="#111223" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M-15 38 Q0 24 15 38 Q8 44 0 44 Q-8 44 -15 38 Z" fill="#ff5c8a"/></g><ellipse class="m-o" cx="0" cy="24" rx="9" ry="10" fill="#111223" stroke="#fff" stroke-width="4"/><path class="m-flat" d="M-16 24 Q-4 18 14 22" '+W+' stroke-width="6"/>';
 const drift=(e,x,y,o)=>{if(calm)return;const c=document.createElement('span');c.className='cute-ha';c.textContent=x;c.setAttribute('aria-hidden','true');const r=e.getBoundingClientRect();c.style.cssText='position:fixed;left:'+(r.left+r.width*o.x)+'px;top:'+(r.top+(y||0))+'px;font-size:'+o.size+'px;font-weight:800;color:#ffd02e;text-shadow:0 2px 6px #111223;pointer-events:none;z-index:9999;opacity:0';document.body.append(c);const t=o.tilt||0;c.animate([{transform:'translateY(20px) rotate('+t+'deg)',opacity:0},{opacity:1,offset:.25},{transform:'translateY(-60px) rotate('+-t+'deg)',opacity:0}],{duration:o.ms||1200,delay:o.delay||0,easing:'ease-out'}).onfinish=()=>c.remove()};
 const rain=()=>{if(calm)return;for(let i=0;i<70;i++){const c=document.createElement('span');c.className='cute-c';c.textContent=['💛','🎉','✨','💖','😂'][i%5];c.setAttribute('aria-hidden','true');c.style.cssText='position:fixed;left:'+Math.random()*96+'vw;top:-40px;font-size:'+(18+Math.random()*18)+'px;pointer-events:none;z-index:9998';document.body.append(c);c.animate([{transform:'none'},{transform:'translate('+(Math.random()*120-60)+'px,'+(innerHeight+90)+'px) rotate('+(Math.random()*720-360)+'deg)'}],{duration:1800+Math.random()*1600,delay:Math.random()*900,easing:'ease-in',fill:'backwards'}).onfinish=()=>c.remove()}};
-const svg=document.querySelector('header svg');let mood=()=>{},settle=()=>{},pink,blue,riddle;
+const svg=document.querySelector('header svg');let spin=()=>{},mood=()=>{},settle=()=>{},pink,blue,riddle;
 if(svg&&svg.querySelector('g[fill="#fff"]')){
 const old=svg.querySelector('g[fill="#fff"]'),b=old.getBBox(),mark=svg.querySelector('text');
 const person=(cls,label,parts,x,y,k,extra)=>{const g=mk('cute-b '+cls),f=mk('',FACE+extra+MOUTH);f.setAttribute('transform','translate('+x+' '+y+') scale('+k+')');parts[0].before(g);g.append(...parts,f);g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-label',label);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});return g};
 const by=(...c)=>c.map(x=>svg.querySelector('path[fill="'+x+'"]')).filter(Boolean);
+const disc=svg.querySelector('circle[fill="#ffd02e"]'),tick=disc&&disc.nextElementSibling;
 const redParts=by('#e70f57','#ff5c8a');mark.setAttribute('font-size','62');mark.setAttribute('y','86');
 blue=person('blue','שאלה אקראית מהבועה הכחולה',[...by('#2b2d5c','#4a4d8c'),mark],290,82,.95,'');
 pink=person('pink','לדגדג את הבועה',redParts,b.x+b.width/2,b.y+b.height/2,1,CHEEK);
@@ -404,6 +407,10 @@ settle=()=>{const f=main.querySelector('.ask-box form').getBoundingClientRect().
 const timers=new Map();
 const set=(g,m,ms)=>{clearTimeout(timers.get(g));delete g.dataset.mood;void g.getBoundingClientRect();if(m)g.dataset.mood=m;if(ms)timers.set(g,setTimeout(()=>{delete g.dataset.mood},ms))};
 mood=(m,ms)=>set(pink,m,ms);
+if(disc&&tick){const coin=mk('coin');disc.before(coin);coin.append(mk('','<circle cx="78" cy="80" r="34" fill="transparent"/>'),disc,tick);coin.setAttribute('role','button');coin.setAttribute('tabindex','0');coin.setAttribute('aria-label','חגיגה קטנה');
+spin=()=>{coin.classList.remove('spin');void coin.getBoundingClientRect();coin.classList.add('spin')};coin.addEventListener('animationend',()=>coin.classList.remove('spin'));
+const party=()=>{spin();set(pink,'joy',1200);set(blue,'joy',1200);const b=coin.getBoundingClientRect();boom(b.left+b.width/2,b.top+b.height/2)};
+coin.addEventListener('click',party);coin.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();party()}})}
 const look=(g,x,y)=>{const r=g.getBoundingClientRect(),a=Math.atan2(y-r.top-r.height*.45,x-r.left-r.width/2);g.querySelector('.cute-p').setAttribute('transform','translate('+Math.cos(a)*6+' '+Math.sin(a)*6+')')};
 const mid=g=>{const r=g.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.45]};
 const eachOther=()=>{look(pink,...mid(blue));look(blue,...mid(pink))};eachOther();
@@ -445,7 +452,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);e.className=c;e.textContent
 const show=(rs,label,gap)=>{if(!rs.length)return;if(label)out.append(el('p',gap?'gap':'',label));rs.forEach(r=>{const a=el('article','ans','');a.append(el('h3','',r.i.q));[...r.i.d.children].slice(1).forEach(x=>a.append(el('p','',x.textContent)));out.append(a)})};
 const head=(c,t)=>{out.append(el('p',c,t))};
 const none=(t,rs)=>{mood('shrug',1600);head('big','שאלה מעולה כדי לשאול את חיים בקבוצה');const c=el('button','','להעתיק את השאלה');c.type='button';c.onclick=()=>navigator.clipboard.writeText(t).then(()=>c.textContent='הועתק!',()=>c.textContent='לא הצלחתי להעתיק');out.append(c);show(rs,'אולי אחת מאלה עוזרת בינתיים:',1)};
-const found=rs=>{mood('joy',1200);head('big','חיים כבר ענה על זה!');show(rs)};
+const found=rs=>{mood('joy',1200);spin();head('big','חיים כבר ענה על זה!');show(rs)};
 const simple=t=>{const r=rank(t);if(r[0]&&r[0].s>=.6)found(r.slice(0,3).filter((x,n)=>!n||x.s>=.6&&x.o>=r[0].o-.3));else none(t,r.slice(0,2).filter(x=>x.s>=.56))};
 const smart=async t=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),12000);try{const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q:t}),signal:c.signal});if(!r.ok)throw 0;const {hits}=await r.json(),items=load();return hits.map(q=>items.find(i=>norm(i.q)===norm(q))).filter(Boolean).map(i=>({i}))}finally{clearTimeout(k)}};
 let turn=0;
